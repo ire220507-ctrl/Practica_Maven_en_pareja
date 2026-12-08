@@ -1,0 +1,38 @@
+name: Verificar proyecto Maven
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Preparar Java 17 y caché de Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Compilar, probar y empaquetar
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Verificar el fat JAR y ejecutarlo
+        run: |
+          archivo=target/gestor-gastos-1.0.0.jar
+          test -s "$archivo"
+          jar tf "$archivo" > target/contenido.txt
+          grep -Fx 'com/fasterxml/jackson/databind/ObjectMapper.class' target/contenido.txt
+          salida=$(java -jar "$archivo" datos/gastos.json)
+          echo "$salida"
+          test "$salida" = '{"total":19.75}'
+      - name: Guardar el JAR para su descarga
+        uses: actions/upload-artifact@v4
+        with:
+          name: gestor-gastos-ejecutable
+          path: target/gestor-gastos-1.0.0.jar
+          if-no-files-found: error
