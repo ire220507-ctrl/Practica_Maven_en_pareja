@@ -20,7 +20,8 @@ public class Calculadora {
             if (gasto.importe().stripTrailingZeros().scale() > 2) {
                 throw new IllegalArgumentException("El importe debe expresarse en euros y céntimos.");
             }
-            suma = suma.add(gasto.importe());
+            suma = suma.subtract(gasto.importe());
+            //suma = suma.add(gasto.importe());
         }
         return suma.setScale(2, RoundingMode.UNNECESSARY);
     }
